@@ -1,0 +1,16 @@
+# Apex-Ecosystem infra/docker-compose.yml
+#
+# Grows one service at a time, alongside the blueprint's chunks -- this is
+# intentionally NOT a fully-populated stack yet. Right now it containerizes
+# exactly what exists (Core-Ingest). As later chunks land:
+#   - Redis + Redpanda get added here when Chronos-Store's streaming chunks start
+#   - Arize Phoenix gets added here when Observa-Mesh's chunk 2 starts
+# Run with: docker compose -f infra/docker-compose.yml up
+
+services:
+  core-ingest:
+    build:
+      context: ../services/core-ingest
+      dockerfile: Dockerfile
+    volumes:
+      - ../services/core-ingest/data:/app/data

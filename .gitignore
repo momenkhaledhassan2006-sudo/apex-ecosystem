@@ -1,0 +1,7 @@
+# Environments
+.venv/
+__pycache__/
+
+# Data
+services/core-ingest/data/raw/*.csv
+!services/core-ingest/data/raw/sample_lobster_message.csv

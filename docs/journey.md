@@ -1,0 +1,1 @@
+Recreated LOBSTER test fixture in data/raw/ to fix FileNotFoundError, successfully running full pytest suite green across clean schema validation, malformed row capturing, time-sorting, and direction bounds.
