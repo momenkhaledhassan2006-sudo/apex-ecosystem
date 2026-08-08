@@ -88,7 +88,7 @@ class MalformedRowError(Exception):
 # ---------------------------------------------------------------------------
 
 
-def load_ticks(path: str | Path, strict: bool = False) -> pl.DataFrame:
+def load_ticks(path: str | Path, symbol: str, date_str: str, strict: bool = False) -> pl.DataFrame:
     """Parse a raw LOBSTER message CSV into a strictly-typed Polars
     DataFrame.
 
@@ -102,6 +102,9 @@ def load_ticks(path: str | Path, strict: bool = False) -> pl.DataFrame:
     a partial frame -- so a caller can choose "warn and continue" or
     "fail loudly", but can never accidentally get a silently-truncated
     result.
+
+    Appends `symbol` and `date` columns to the resulting DataFrame based on the 
+    provided arguments, strictly cast to pl.String and pl.Date.
 
     Returns a DataFrame of only the rows that parsed and validated cleanly.
     """
@@ -164,8 +167,14 @@ def load_ticks(path: str | Path, strict: bool = False) -> pl.DataFrame:
             raise MalformedRowError(malformed)
 
     df = pl.DataFrame(good_rows, schema=RAW_SCHEMA, orient="row")
+    
+    # Append strictly typed partition columns
+    df = df.with_columns([
+        pl.lit(symbol).cast(pl.String).alias("symbol"),
+        pl.lit(date_str).str.strptime(pl.Date, "%Y-%m-%d").alias("date")
+    ])
+    
     return df.sort("time")
-
 
 # ---------------------------------------------------------------------------
 # Demo entry point
@@ -173,7 +182,8 @@ def load_ticks(path: str | Path, strict: bool = False) -> pl.DataFrame:
 
 if __name__ == "__main__":
     csv_path = sys.argv[1] if len(sys.argv) > 1 else "data/raw/sample_lobster_message.csv"
-    df = load_ticks(csv_path)
+    # Using dummy symbol and date for the demo execution
+    df = load_ticks(csv_path, symbol="AAPL", date_str="2012-06-21")
     print(f"\n[ingest] loaded {df.height} clean rows, schema:")
     print(df.schema)
     print(f"\n[ingest] first few rows:")
