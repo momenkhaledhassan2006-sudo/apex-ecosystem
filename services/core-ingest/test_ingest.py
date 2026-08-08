@@ -2,20 +2,16 @@
 
 Run with: pytest test_ingest.py -v
 """
-from pathlib import Path
-
-# Resolve sample path relative to test_ingest.py location
-SAMPLE_PATH = Path(__file__).parent / "data/raw/sample_lobster_message.csv"
-TEST_SYMBOL = "AAPL"
-TEST_DATE = "2012-06-21"
-
 
 import polars as pl
 import pytest
+from pathlib import Path
 
 from ingest import MalformedRowError, load_ticks
 
-SAMPLE_PATH = "data/raw/sample_lobster_message.csv"
+# Resolves to the absolute path of the core-ingest folder, guaranteeing the file is found
+CURRENT_DIR = Path(__file__).resolve().parent
+SAMPLE_PATH = CURRENT_DIR / "data" / "raw" / "sample_lobster_message.csv"
 TEST_SYMBOL = "AAPL"
 TEST_DATE = "2012-06-21"
 
