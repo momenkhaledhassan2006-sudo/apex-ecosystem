@@ -42,7 +42,14 @@ from apex_contracts import POLARS_TICK_SCHEMA
 COLUMN_NAMES = ["time", "event_type", "order_id", "size", "price", "direction"]
 RAW_SCHEMA = {k: v for k, v in POLARS_TICK_SCHEMA.items() if k not in ("symbol", "date")}
 
+from apex_contracts import POLARS_TICK_SCHEMA
 
+COLUMN_NAMES = ["time", "event_type", "order_id", "size", "price", "direction"]
+RAW_SCHEMA = {k: v for k, v in POLARS_TICK_SCHEMA.items() if k not in ("symbol", "date")}
+
+# Re-add the validation constants here:
+VALID_EVENT_TYPES = {1, 2, 3, 4, 5, 7}
+VALID_DIRECTIONS = {-1, 1}
 # ---------------------------------------------------------------------------
 # Loader
 # ---------------------------------------------------------------------------
