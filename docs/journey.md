@@ -96,3 +96,8 @@ For this project, I think that trade-off is worth it. The pipeline is fundamenta
 **Resolution:** Updated the query to use the newer `engine="streaming"` syntax, keeping the implementation compatible with the current Polars API.
 
 
+### Post-Refactor Unit Test Catch
+
+**Friction Point:** After completing the entire batch pipeline and lazy query benchmarks, I ran `pytest` to verify the codebase. It immediately failed with an `ImportError` for `MalformedRowError`. During the `apex_contracts` migration, the custom error class was accidentally deleted. The batch pipeline still succeeded only because the raw LOBSTER data was perfectly clean (the "happy path"), meaning the error was never triggered.
+
+**Resolution:** Restored the `MalformedRowError` class and `MalformedRow` dataclass to `ingest.py`. This incident perfectly proved the value of unit tests—they catch the regression in the edge cases that real-world clean data temporarily hides.

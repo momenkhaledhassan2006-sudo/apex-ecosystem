@@ -37,6 +37,21 @@ from pathlib import Path
 
 import polars as pl
 
+from dataclasses import dataclass
+from typing import List
+
+@dataclass
+class MalformedRow:
+    line_number: int
+    raw_line: str
+    reason: str
+
+class MalformedRowError(Exception):
+    """Raised when strict validation fails on malformed LOBSTER data."""
+    def __init__(self, message: str, malformed_rows: list[MalformedRow] = None):
+        super().__init__(message)
+        self.malformed_rows = malformed_rows or []
+
 from apex_contracts import POLARS_TICK_SCHEMA
 
 COLUMN_NAMES = ["time", "event_type", "order_id", "size", "price", "direction"]
@@ -131,7 +146,7 @@ def load_ticks(path: str | Path, symbol: str, date_str: str, strict: bool = Fals
         if len(malformed) > 10:
             print(f"    ... and {len(malformed) - 10} more")
         if strict:
-            raise MalformedRowError(malformed)
+                raise MalformedRowError(f"Strict mode enabled: {len(malformed)} malformed rows detected.", malformed)
 
     df = pl.DataFrame(good_rows, schema=RAW_SCHEMA, orient="row")
     
