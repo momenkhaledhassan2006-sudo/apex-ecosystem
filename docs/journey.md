@@ -79,3 +79,20 @@ For this project, I think that trade-off is worth it. The pipeline is fundamenta
 **Result:** `zstd` reduced the disk footprint by **78.1%** compared with uncompressed Parquet, while adding only about **18 ms** of write overhead.
 
 **Why it mattered:** The benchmark gave me concrete evidence for the Phase 0 architecture decision and confirmed that `zstd` provides substantial storage savings with minimal write-time cost.
+
+
+## August 2026 — Lazy Queries & Polars API Upgrade
+
+**Component:** Data lake / Polars querying
+
+**Friction:** The data lake will eventually grow beyond available RAM, so I needed to verify that the pipeline could query Parquet data without loading everything into memory.
+
+**Resolution:** Built a Polars `LazyFrame` query to calculate VWAP across AAPL, AMZN, GOOG, INTC, and MSFT. The query uses predicate and projection pushdown to filter data at the Parquet layer and avoid reading unnecessary rows and columns.
+
+**Result:** The multi-ticker VWAP query processed **2.57 million rows in 0.0156 seconds** while maintaining a flat RAM footprint, demonstrating the benefits of lazy execution for larger datasets.
+
+**Additional Friction:** During testing, `.collect(streaming=True)` triggered a deprecation warning in Polars 1.25.0.
+
+**Resolution:** Updated the query to use the newer `engine="streaming"` syntax, keeping the implementation compatible with the current Polars API.
+
+
