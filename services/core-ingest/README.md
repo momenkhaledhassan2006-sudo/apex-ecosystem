@@ -39,3 +39,15 @@ core-ingest/
 ├── partitioner.py    # Hive-style data lake writer
 ├── lazy_query.py     # Out-of-core VWAP aggregation benchmark
 └── test_*.py         # Pytest suite for edge cases and strict validation
+
+```
+## ⚙️ Quick Start
+
+**Run the test suite (from repo root):**
+```bash
+pytest services/core-ingest/ -v 
+```
+
+**Run a larger-than-RAM query:**
+```BASH
+python services/core-ingest/lazy_query.py
