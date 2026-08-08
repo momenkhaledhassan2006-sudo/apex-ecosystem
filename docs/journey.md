@@ -55,3 +55,27 @@ For this project, I think that trade-off is worth it. The pipeline is fundamenta
 **Friction:** The `Tick` schema was hardcoded inside `core-ingest`, making it difficult to maintain consistently across the project.
 
 **Resolution:** Extracted the schema into `apex_contracts`, set up as an editable local package under `packages/apex_contracts`. This gives the project a single source of truth for the `Tick` schema across all services.
+
+## August 2026 — Batch Integration & Missing Constants
+
+**Component:** `core-ingest` / `apex_contracts`
+
+**Friction:** While migrating the `Tick` schema to the centralized `apex_contracts` package, I accidentally removed the `VALID_EVENT_TYPES` and `VALID_DIRECTIONS` constants from `ingest.py`. The batch script immediately failed with a `NameError`.
+
+**Resolution:** Re-added the validation constants below the imported schema and ran the full pipeline across 9 LOBSTER message files covering Level 10, 30, and 50 depths for AAPL, AMZN, GOOG, INTC, and MSFT.
+
+**Result:** The pipeline successfully processed, validated, and partitioned **2.5+ million rows** into a Hive-style data lake (`symbol=X/date=Y`) with Zstandard compression in **2.80 seconds**.
+
+**Why it mattered:** This was the first real batch test of the integrated pipeline and confirmed that the centralized schema and strict validation worked beyond a small test fixture.
+
+## August 2026 — Batch Compression Benchmarks
+
+**Component:** Data lake / Parquet storage
+
+**Friction:** I needed quantitative evidence to justify using `zstd` as the default compression algorithm for the data lake.
+
+**Resolution:** Built a benchmark that combined 2.57 million rows from the raw LOBSTER files and wrote them as uncompressed, Snappy, and Zstd Parquet files.
+
+**Result:** `zstd` reduced the disk footprint by **78.1%** compared with uncompressed Parquet, while adding only about **18 ms** of write overhead.
+
+**Why it mattered:** The benchmark gave me concrete evidence for the Phase 0 architecture decision and confirmed that `zstd` provides substantial storage savings with minimal write-time cost.
