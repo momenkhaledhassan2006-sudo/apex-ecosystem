@@ -50,3 +50,8 @@ Pandas has a much larger ecosystem, years of community support, and almost unive
 With Polars, I'm accepting a smaller ecosystem and a steeper learning curve. I may also need to convert Polars DataFrames to Pandas or NumPy when working with a downstream quantitative or machine-learning library that doesn't support Polars directly.
 
 For this project, I think that trade-off is worth it. The pipeline is fundamentally data-ingestion and validation heavy, so performance, memory efficiency, and strict schema handling matter more to me at this stage than having the largest possible ecosystem.
+
+
+**Friction:** The `Tick` schema was hardcoded inside `core-ingest`, making it difficult to maintain consistently across the project.
+
+**Resolution:** Extracted the schema into `apex_contracts`, set up as an editable local package under `packages/apex_contracts`. This gives the project a single source of truth for the `Tick` schema across all services.

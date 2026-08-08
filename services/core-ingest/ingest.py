@@ -37,50 +37,10 @@ from pathlib import Path
 
 import polars as pl
 
-# ---------------------------------------------------------------------------
-# Schema
-# ---------------------------------------------------------------------------
+from apex_contracts import POLARS_TICK_SCHEMA
 
 COLUMN_NAMES = ["time", "event_type", "order_id", "size", "price", "direction"]
-
-RAW_SCHEMA = {
-    "time": pl.Float64,
-    "event_type": pl.Int64,
-    "order_id": pl.Int64,
-    "size": pl.Int64,
-    "price": pl.Int64,
-    "direction": pl.Int64,
-}
-
-VALID_EVENT_TYPES = {1, 2, 3, 4, 5, 7}
-VALID_DIRECTIONS = {-1, 1}
-
-
-@dataclass(frozen=True)
-class MalformedRow:
-    """One row that failed to parse or failed a validity check, kept instead
-    of discarded, so nothing about the raw file is lost silently."""
-
-    line_number: int
-    raw_line: str
-    reason: str
-
-
-class MalformedRowError(Exception):
-    """Raised when the caller asks for strict parsing (`strict=True`) and at
-    least one row failed to parse or validate. Carries every malformed row
-    found, not just the first one, so a caller can decide what to do with
-    all of them at once."""
-
-    def __init__(self, malformed_rows: list[MalformedRow]):
-        self.malformed_rows = malformed_rows
-        summary = ", ".join(
-            f"line {r.line_number} ({r.reason})" for r in malformed_rows[:5]
-        )
-        more = f" (+{len(malformed_rows) - 5} more)" if len(malformed_rows) > 5 else ""
-        super().__init__(
-            f"{len(malformed_rows)} malformed row(s) found: {summary}{more}"
-        )
+RAW_SCHEMA = {k: v for k, v in POLARS_TICK_SCHEMA.items() if k not in ("symbol", "date")}
 
 
 # ---------------------------------------------------------------------------
