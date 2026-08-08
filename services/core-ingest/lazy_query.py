@@ -58,8 +58,8 @@ def run_lazy_benchmark():
     print("\n⚡ Executing streaming query (RAM usage flatlined)...")
     start_time = time.perf_counter()
     
-    # streaming=True forces batched execution for larger-than-RAM datasets
-    result_df = query.collect(streaming=True)
+    # engine="streaming" forces batched execution for larger-than-RAM datasets
+    result_df = query.collect(engine="streaming")
     
     elapsed = time.perf_counter() - start_time
 
