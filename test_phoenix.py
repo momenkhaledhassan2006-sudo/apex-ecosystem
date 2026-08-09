@@ -11,7 +11,7 @@ from apex_telemetry import traced
 resource = Resource(attributes={"service.name": "apex-test-script"})
 provider = TracerProvider(resource=resource)
 # Phoenix listens on 4318 for HTTP OTLP traces
-processor = BatchSpanProcessor(OTLPSpanExporter(endpoint="http://localhost:4318/v1/traces"))
+processor = BatchSpanProcessor(OTLPSpanExporter(endpoint="http://127.0.0.1:6006/v1/traces"))
 provider.add_span_processor(processor)
 trace.set_tracer_provider(provider)
 

@@ -111,3 +111,13 @@ For this project, I think that trade-off is worth it. The pipeline is fundamenta
 **Resolution:** Updated the tests to assert against the function's actual `__qualname__` and use substring matching for OpenTelemetry error messages. The decorator itself was working correctly—the issue was with brittle test assumptions.
 
 **Why it mattered:** Reinforced that tests should verify the intended behavior without making unnecessary assumptions about implementation details or library-specific formatting.
+
+## August 2026 — OpenTelemetry Port Routing with Arize Phoenix
+
+**Component:** `observa-mesh` (Chunk 2)
+
+**Friction:** I initially assumed the standard OTLP HTTP port (`4318`), which led to repeated `ConnectionResetError` failures when sending telemetry to Arize Phoenix.
+
+**Resolution:** Traced the connection issue to Phoenix's port configuration and found that its Web UI and OTLP HTTP receiver both use port `6006`. Updated the `OTLPSpanExporter` with the correct endpoint override, after which telemetry was routed successfully.
+
+**Why it mattered:** Reinforced that standard OpenTelemetry defaults aren't universal—when integrating with a specific backend, its actual endpoint configuration needs to be verified rather than assumed.
