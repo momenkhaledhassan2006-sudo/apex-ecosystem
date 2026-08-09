@@ -15,9 +15,19 @@ from apex_contracts import POLARS_TICK_SCHEMA
 
 from apex_telemetry import traced
 
+from apex_telemetry import traced
+
+@dataclass(frozen=True)
+class LakeConfig:
+    base_path: Path
+
 @traced
 def write_partitioned_parquet(df: pl.DataFrame, config: LakeConfig) -> None:
-
+ """
+    Partition a typed Polars DataFrame into a Hive-style data lake.
+    Organizes files by symbol and date with Zstandard compression.
+    """ 
+    
 @dataclass(frozen=True)
 class LakeConfig:
     """Strict configuration for the data lake output."""
