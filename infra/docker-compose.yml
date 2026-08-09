@@ -7,6 +7,8 @@
 #   - Arize Phoenix gets added here when Observa-Mesh's chunk 2 starts
 # Run with: docker compose -f infra/docker-compose.yml up
 
+
+
 services:
   core-ingest:
     build:
@@ -14,3 +16,10 @@ services:
       dockerfile: services/core-ingest/Dockerfile
     volumes:
       - ../services/core-ingest/data:/app/data
+
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    ports:
+      - "6006:6006" # The Phoenix UI
+      - "4317:4317" # OTLP gRPC receiver
+      - "4318:4318" # OTLP HTTP receiver
