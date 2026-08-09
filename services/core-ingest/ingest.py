@@ -39,6 +39,7 @@ import polars as pl
 
 from dataclasses import dataclass
 from typing import List
+from apex_telemetry import traced
 
 @dataclass
 class MalformedRow:
@@ -68,9 +69,9 @@ VALID_DIRECTIONS = {-1, 1}
 # ---------------------------------------------------------------------------
 # Loader
 # ---------------------------------------------------------------------------
-
-
+@traced
 def load_ticks(path: str | Path, symbol: str, date_str: str, strict: bool = False) -> pl.DataFrame:
+
     """Parse a raw LOBSTER message CSV into a strictly-typed Polars
     DataFrame.
 

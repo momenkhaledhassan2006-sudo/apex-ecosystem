@@ -13,6 +13,10 @@ from pathlib import Path
 import polars as pl
 from apex_contracts import POLARS_TICK_SCHEMA
 
+from apex_telemetry import traced
+
+@traced
+def write_partitioned_parquet(df: pl.DataFrame, config: LakeConfig) -> None:
 
 @dataclass(frozen=True)
 class LakeConfig:

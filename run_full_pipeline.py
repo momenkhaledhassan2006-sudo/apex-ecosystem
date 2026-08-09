@@ -56,5 +56,23 @@ def main():
     total_time = time.perf_counter() - overall_start
     print(f"\n🎉 Batch processing complete in {total_time:.2f} seconds!")
 
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.resources import Resource
+
+def setup_telemetry():
+    """Initialize OpenTelemetry to send data to the local Phoenix container."""
+    resource = Resource(attributes={"service.name": "core-ingest-batch"})
+    provider = TracerProvider(resource=resource)
+    # Pointing to Phoenix's combined UI/OTLP port
+    processor = BatchSpanProcessor(OTLPSpanExporter(endpoint="http://127.0.0.1:6006/v1/traces"))
+    provider.add_span_processor(processor)
+    trace.set_tracer_provider(provider)
+
 if __name__ == "__main__":
+    setup_telemetry()
     main()
+    # Force flush the telemetry data before the script exits
+    trace.get_tracer_provider().force_flush()
