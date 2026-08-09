@@ -10,7 +10,7 @@
 services:
   core-ingest:
     build:
-      context: ../services/core-ingest
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: services/core-ingest/Dockerfile
     volumes:
       - ../services/core-ingest/data:/app/data
