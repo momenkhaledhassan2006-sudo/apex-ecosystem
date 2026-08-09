@@ -1,42 +1,58 @@
-# Apex-Ecosystem
+# Apex-Ecosystem — Phase 0 Foundation
 
-A monorepo of small, connected data-engineering and systems services, built one tested, working piece at a time. 
+Phase 0 sets up the strict-typed ingestion and observability base for Apex-Ecosystem, a quantitative finance platform for high-frequency market data. It validates raw LOBSTER limit order book messages against strict schemas, converts them into Hive-style Parquet partitions, and sends microsecond-level OpenTelemetry traces to a local Arize Phoenix dashboard.
 
-Currently, this repository houses a **strictly-typed ingestion pipeline and larger-than-RAM Parquet Data Lake** for high-frequency exchange order data. It is growing into a point-in-time-correct feature store, a low-latency limit-order-book reconstruction engine, and an OpenTelemetry observability mesh.
+## Quickstart
 
-## 🟢 Current State: Phase 0 Complete (`core-ingest`)
+### 1) Start Phoenix
 
-The foundational data spine of the ecosystem is fully operational. `services/core-ingest` parses raw exchange order-message files (LOBSTER format) into a strictly-typed [Polars](https://pola.rs/) engine, validates them against central contracts, and partitions them into an optimized Data Lake.
+```bash
+docker compose -f infra/docker-compose.yml up -d phoenix
+```
 
-*   **Strict Contracts (`libs/apex_contracts`):** Data is never inferred. It is strictly cast against Pydantic-style dataclass schemas. Malformed rows are caught, logged, and trigger a `MalformedRowError` in strict mode to prevent silent data corruption.
-*   **Hive-Partitioned Data Lake:** Clean data is partitioned by `symbol` and `date` using column-based Parquet storage.
-*   **Optimized Compression:** Utilizes `zstd` compression, heavily reducing the disk footprint of high-frequency trading data.
-*   **Larger-Than-RAM Querying:** Built to scale indefinitely. Leverages Polars `LazyFrames`, predicate/projection pushdown, and out-of-core streaming (`engine="streaming"`) to query terabytes of data without exhausting system RAM.
+### 2) Run the pipeline
 
-## 📊 Performance Benchmarks
+```bash
+python run_full_pipeline.py
+```
 
-The engine was benchmarked against a mixed-depth LOBSTER dataset (2.57 million rows) across 5 major equities (AAPL, AMZN, GOOG, INTC, MSFT) on an i5-14400F CPU:
+### 3) Open traces
 
-| Metric | Result | Notes |
-| :--- | :--- | :--- |
-| **Batch Processing** | `2.80 seconds` | Ingested, validated, and partitioned 2.57M rows natively using all CPU cores. |
-| **Storage Reduction** | `78.1% smaller` | Raw CSV (101.03 MB) → `zstd` Parquet Lake (22.16 MB). |
-| **Out-of-Core Query** | `0.0156 seconds` | Multi-ticker VWAP calculation via pushdown optimization and streaming execution. |
+Visit **http://localhost:6006** to view the execution timeline and any captured data failures.
 
-## 📂 Repository Architecture
+## Architecture
 
-## 📂 Repository Architecture
+Phase 0 is built from three micro-packages:
 
-```text
-apex-ecosystem/
-├── docs/                     # Engineering journey logs, scratchpads, and architecture maps
-├── infra/                    # Infrastructure and docker-compose configurations
-├── packages/
-│   └── apex_contracts/       # Centralized, strictly-typed data schemas
-├── services/
-│   └── core-ingest/          # Multithreaded ingestion engine & Data Lake
-├── src/
-│   └── apex_ecosystem/       # Shared application source code
-├── run_full_pipeline.py      # End-to-end batch pipeline execution script
-├── README.md
-└── ROADMAP.md
+* **`apex_contracts`** — central source of truth for shared data contracts, including frozen `@dataclass` models and strict Polars schemas.
+* **`core-ingest`** — the ingestion layer. It parses raw LOBSTER CSV files, validates rows strictly, and writes Zstandard-compressed Parquet files partitioned by `symbol/date`.
+* **`observa-mesh`** (`apex_telemetry`) — the observability layer. It provides a `@traced` decorator that measures function latency and captures unhandled exceptions.
+
+## Performance
+
+Standard batch run on raw LOBSTER ticks:
+
+| Symbol | Date       | Rows    | Latency |
+| ------ | ---------- | ------- | ------- |
+| INTC   | 2012-06-21 | 624,040 | 0.763s  |
+| MSFT   | 2012-06-21 | 668,765 | 0.691s  |
+| AAPL   | 2012-06-21 | 400,391 | 0.385s  |
+| AMZN   | 2012-06-21 | 269,748 | 0.265s  |
+| GOOG   | 2012-06-21 | 147,916 | 0.149s  |
+
+**Total throughput:** 2.5M+ rows processed and partitioned in **2.75 seconds**.
+
+## Observability
+
+All `core-ingest` functions are wrapped with `@traced`, which sends OTLP spans to Arize Phoenix on port `6006`.
+
+This makes it easy to:
+
+* track latency by function
+* inspect the full execution waterfall
+* surface failures like `MalformedRowError` directly in the Phoenix UI
+
+## Current Limitations
+
+* **Memory-bound ingestion:** `load_ticks` currently validates rows in standard Python before handing them to Polars. This is safe, but it may run into memory limits on very large files.
+* **Sequential batching:** `run_full_pipeline.py` processes files one by one. Future phases can parallelize ingestion with `asyncio` or `ProcessPoolExecutor`.
