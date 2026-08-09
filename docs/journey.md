@@ -121,3 +121,24 @@ For this project, I think that trade-off is worth it. The pipeline is fundamenta
 **Resolution:** Traced the connection issue to Phoenix's port configuration and found that its Web UI and OTLP HTTP receiver both use port `6006`. Updated the `OTLPSpanExporter` with the correct endpoint override, after which telemetry was routed successfully.
 
 **Why it mattered:** Reinforced that standard OpenTelemetry defaults aren't universal—when integrating with a specific backend, its actual endpoint configuration needs to be verified rather than assumed.
+
+## August 2026 — Decorator Integration Syntax Issues
+
+**Component:** `observa-mesh` / `core-ingest` (Chunk 3)
+
+**Friction:** Integrating the `@traced` decorator into existing pipeline files caused `IndentationError` and `SyntaxError` failures. The issues came from duplicate `def` statements and accidentally breaking docstring triple-quotes during copy-pasting.
+
+**Resolution:** Cleaned up the affected function definitions and placed each decorator directly above its target function. After fixing the syntax and docstrings, the batch pipeline ran successfully.
+
+**Why it mattered:** A small integration change can fail before the code even reaches its logic. It reinforced the importance of checking Python structure and syntax when modifying existing files.
+
+
+## August 2026 — Validating Observability with Failure Injection
+
+**Component:** `observa-mesh` (Chunk 4)
+
+**Friction:** I needed to verify that the telemetry layer was doing more than measuring execution time—that it could actually capture unhandled pipeline failures without hiding the original traceback. This also depended on keeping ingestion strict (`strict=True`), so malformed data would fail loudly instead of being silently dropped.
+
+**Resolution:** Built a failure-injection script, `inject_failure.py`, that fed intentionally corrupted LOBSTER CSV data into `core-ingest`. The `@traced` decorator intercepted the resulting `MalformedRowError`, marked the span as failed, and propagated the full traceback to the Arize Phoenix UI.
+
+**Why it mattered:** This confirmed that the observability layer captures real pipeline failures while preserving the information needed to debug them.
