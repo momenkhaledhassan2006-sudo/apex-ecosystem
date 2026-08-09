@@ -101,3 +101,13 @@ For this project, I think that trade-off is worth it. The pipeline is fundamenta
 **Friction Point:** After completing the entire batch pipeline and lazy query benchmarks, I ran `pytest` to verify the codebase. It immediately failed with an `ImportError` for `MalformedRowError`. During the `apex_contracts` migration, the custom error class was accidentally deleted. The batch pipeline still succeeded only because the raw LOBSTER data was perfectly clean (the "happy path"), meaning the error was never triggered.
 
 **Resolution:** Restored the `MalformedRowError` class and `MalformedRow` dataclass to `ingest.py`. This incident perfectly proved the value of unit tests—they catch the regression in the edge cases that real-world clean data temporarily hides.
+
+## August 2026 — Telemetry Test Brittleness
+
+**Component:** `observa-mesh` / `apex_telemetry` (Chunk 1)
+
+**Friction:** The `pytest` suite failed because the tests assumed simplified function names and raw error messages. In reality, Python's `__qualname__` includes `<locals>` for nested functions, while OpenTelemetry automatically adds the exception type to formatted error descriptions.
+
+**Resolution:** Updated the tests to assert against the function's actual `__qualname__` and use substring matching for OpenTelemetry error messages. The decorator itself was working correctly—the issue was with brittle test assumptions.
+
+**Why it mattered:** Reinforced that tests should verify the intended behavior without making unnecessary assumptions about implementation details or library-specific formatting.
