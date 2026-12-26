@@ -70,5 +70,9 @@ def test_traced_error_handling(clear_exporter: InMemorySpanExporter):
     span = spans[0]
     
     assert span.status.status_code == StatusCode.ERROR
-    # Check that the error message is present, handling OTel's internal formatting
-    assert "Expected failure" in span.status.description
+    assert span.status.description == "Expected failure"
+    # Verify exception is recorded exactly once (no duplicate OTel context-manager event)
+    exc_events = [ev for ev in span.events if ev.name == "exception"]
+    assert len(exc_events) == 1
+    assert "apex.duration_us" in span.attributes
+    assert span.attributes["apex.duration_us"] >= 0.0

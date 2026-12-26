@@ -62,4 +62,18 @@ def test_write_partitioned_parquet_wrong_dtype(tmp_path: Path):
     
     with pytest.raises(SchemaMismatchError, match="Column 'price' has wrong dtype"):
         write_partitioned_parquet(df, config)
+
+
+def test_write_partitioned_parquet_is_traced_and_vwap_query_matches(tmp_path: Path):
+    from lazy_query import build_vwap_query
+
+    assert hasattr(write_partitioned_parquet, "__wrapped__"), "write_partitioned_parquet must be @traced"
+    df = get_valid_df()
+    write_partitioned_parquet(df, LakeConfig(base_path=tmp_path))
+
+    # Only row 1 is an execution (event_type == 4, price=1500500, size=200) -> VWAP_raw == 1500500.0
+    res = build_vwap_query(tmp_path).collect(engine="streaming")
+    assert res.height == 1
+    assert res["symbol"][0] == "AAPL"
+    assert res["VWAP_raw"][0] == pytest.approx(1500500.0)
     

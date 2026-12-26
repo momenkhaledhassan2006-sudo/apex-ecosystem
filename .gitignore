@@ -1,7 +1,13 @@
-# Environments
+# Environments & caches
 .venv/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
 
-# Data
+# Large raw / benchmark data artifacts
 services/core-ingest/data/raw/*.csv
 !services/core-ingest/data/raw/sample_lobster_message.csv
+services/core-ingest/data/benchmark/

@@ -1,25 +1,23 @@
 # Apex-Ecosystem infra/docker-compose.yml
 #
-# Grows one service at a time, alongside the blueprint's chunks -- this is
-# intentionally NOT a fully-populated stack yet. Right now it containerizes
-# exactly what exists (Core-Ingest). As later chunks land:
-#   - Redis + Redpanda get added here when Chronos-Store's streaming chunks start
-#   - Arize Phoenix gets added here when Observa-Mesh's chunk 2 starts
+# Phase 0 stack: containerizes core-ingest alongside Arize Phoenix for
+# local OpenTelemetry trace inspection (UI and OTLP/HTTP on port 6006).
 # Run with: docker compose -f infra/docker-compose.yml up
-
-
 
 services:
   core-ingest:
     build:
       context: ..
       dockerfile: services/core-ingest/Dockerfile
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://phoenix:6006/v1/traces
     volumes:
-      - ../services/core-ingest/data:/app/data
+      - ../services/core-ingest/data:/app/services/core-ingest/data
+    depends_on:
+      - phoenix
 
   phoenix:
     image: arizephoenix/phoenix:latest
     ports:
-      - "6006:6006" # The Phoenix UI
+      - "6006:6006" # Phoenix UI and OTLP/HTTP receiver (/v1/traces)
       - "4317:4317" # OTLP gRPC receiver
-      - "4318:4318" # OTLP HTTP receiver

@@ -1,9 +1,0 @@
-pyproject.toml
-apex_telemetry/__init__.py
-apex_telemetry/tracing.py
-apex_telemetry.egg-info/PKG-INFO
-apex_telemetry.egg-info/SOURCES.txt
-apex_telemetry.egg-info/dependency_links.txt
-apex_telemetry.egg-info/requires.txt
-apex_telemetry.egg-info/top_level.txt
-tests/test_tracing.py
