@@ -1,3 +1,3 @@
-from .tracing import traced
+from .tracing import configure_otlp_tracing, traced
 
-__all__ = ["traced"]
+__all__ = ["configure_otlp_tracing", "traced"]

@@ -53,3 +53,38 @@ def test_output_is_sorted_by_time():
 def test_direction_values_are_valid():
     df = load_ticks(SAMPLE_PATH, symbol=TEST_SYMBOL, date_str=TEST_DATE)
     assert set(df["direction"].unique().to_list()).issubset({-1, 1})
+
+
+def test_trading_halt_event_type_7_accepted_and_invalid_halt_rejected(tmp_path: Path):
+    csv_file = tmp_path / "halt.csv"
+    csv_file.write_text(
+        "34200.000000,7,0,0,-1,-1\n"
+        "34205.000000,7,0,0,0,-1\n"
+        "34210.000000,7,0,0,1,-1\n",
+        encoding="utf-8",
+    )
+    df = load_ticks(csv_file, symbol=TEST_SYMBOL, date_str=TEST_DATE, strict=True)
+    assert df.height == 3
+    assert df["event_type"].to_list() == [7, 7, 7]
+
+    bad_halt = tmp_path / "bad_halt.csv"
+    bad_halt.write_text("34200.000000,7,0,10,500000,1\n", encoding="utf-8")
+    with pytest.raises(MalformedRowError):
+        load_ticks(bad_halt, symbol=TEST_SYMBOL, date_str=TEST_DATE, strict=True)
+
+
+def test_equal_timestamps_preserve_fifo_order_and_reject_nonfinite_time(tmp_path: Path):
+    tie_file = tmp_path / "ties.csv"
+    tie_file.write_text(
+        "34200.500000,1,101,100,500000,1\n"
+        "34200.500000,4,102,50,500000,1\n"
+        "34200.500000,3,103,50,500000,1\n",
+        encoding="utf-8",
+    )
+    df = load_ticks(tie_file, symbol=TEST_SYMBOL, date_str=TEST_DATE, strict=True)
+    assert df["order_id"].to_list() == [101, 102, 103]
+
+    nan_file = tmp_path / "nan.csv"
+    nan_file.write_text("nan,1,101,100,500000,1\n", encoding="utf-8")
+    with pytest.raises(MalformedRowError):
+        load_ticks(nan_file, symbol=TEST_SYMBOL, date_str=TEST_DATE, strict=True)

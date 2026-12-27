@@ -51,6 +51,7 @@ With Polars, I'm accepting a smaller ecosystem and a steeper learning curve. I m
 
 For this project, I think that trade-off is worth it. The pipeline is fundamentally data-ingestion and validation heavy, so performance, memory efficiency, and strict schema handling matter more to me at this stage than having the largest possible ecosystem.
 
+## August 2026 — Extracting Shared Data Contracts (`apex_contracts`)
 
 **Friction:** The `Tick` schema was hardcoded inside `core-ingest`, making it difficult to maintain consistently across the project.
 
@@ -76,7 +77,7 @@ For this project, I think that trade-off is worth it. The pipeline is fundamenta
 
 **Resolution:** Built a benchmark that combined 2.57 million rows from the raw LOBSTER files and wrote them as uncompressed, Snappy, and Zstd Parquet files.
 
-**Result:** `zstd` reduced the disk footprint by **78.1%** compared with uncompressed Parquet, while adding only about **18 ms** of write overhead.
+**Result:** `zstd` reduced the disk footprint by **78.1%** compared with raw CSV (`101.03 MB -> 22.16 MB`, or **45.6%** compared with uncompressed Parquet at `40.76 MB`), while adding only about **18 ms** of write overhead.
 
 **Why it mattered:** The benchmark gave me concrete evidence for the Phase 0 architecture decision and confirmed that `zstd` provides substantial storage savings with minimal write-time cost.
 
